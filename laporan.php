@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Laporan - Perpustakaan Kelas TI-2A</title>
+  <title>Laporan - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,19 +11,19 @@
   <div class="layout">
 
     <aside class="sidebar">
-      <a href="dashboard.html" class="logo">
+      <a href="dashboard.php" class="logo">
         <span class="ikon">▤</span>
-        <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+        <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
       </a>
 
       <p class="judul-menu">Ruang petugas</p>
       <nav>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="buku.html">Buku</a>
-        <a href="anggota.html">Anggota</a>
-        <a href="peminjaman.html">Peminjaman</a>
-        <a href="pengembalian.html">Pengembalian</a>
-        <a href="laporan.html" class="aktif">Laporan</a>
+        <a href="dashboard.php">Dashboard</a>
+        <a href="buku.php">Buku</a>
+        <a href="anggota.php">Anggota</a>
+        <a href="peminjaman.php">Peminjaman</a>
+        <a href="pengembalian.php">Pengembalian</a>
+        <a href="laporan.php" class="aktif">Laporan</a>
       </nav>
 
       <div class="kotak-peran">

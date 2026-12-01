@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Pengembalian - Perpustakaan Kelas TI-2A</title>
+  <title>Pengembalian - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -12,19 +12,19 @@
 
 
     <aside class="sidebar">
-      <a href="dashboard.html" class="logo">
+      <a href="dashboard.php" class="logo">
         <span class="ikon">▤</span>
-        <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+        <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
       </a>
 
       <p class="judul-menu">Ruang petugas</p>
       <nav>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="buku.html">Buku</a>
-        <a href="anggota.html">Anggota</a>
-        <a href="peminjaman.html">Peminjaman</a>
-        <a href="pengembalian.html" class="aktif">Pengembalian</a>
-        <a href="laporan.html">Laporan</a>
+        <a href="dashboard.php">Dashboard</a>
+        <a href="buku.php">Buku</a>
+        <a href="anggota.php">Anggota</a>
+        <a href="peminjaman.php">Peminjaman</a>
+        <a href="pengembalian.php" class="aktif">Pengembalian</a>
+        <a href="laporan.php">Laporan</a>
       </nav>
 
       <div class="kotak-peran">
@@ -82,8 +82,8 @@
               <td>21 Okt 2026</td><td>28 Okt 2026</td>
               <td><span class="badge">Dipinjam</span></td>
               <td class="aksi">
-                <a href="pengembalian.html" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.html"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
+                <a href="pengembalian.php" class="tombol">Kembalikan</a>
+                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
               </td>
             </tr>
             <tr>
@@ -92,8 +92,8 @@
               <td>20 Okt 2026</td><td>27 Okt 2026</td>
               <td><span class="badge">Dipinjam</span></td>
               <td class="aksi">
-                <a href="pengembalian.html" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.html"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
+                <a href="pengembalian.php" class="tombol">Kembalikan</a>
+                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
               </td>
             </tr>
             <tr>
@@ -102,8 +102,8 @@
               <td>15 Okt 2026</td><td>21 Okt 2026</td>
               <td><span class="badge penting">Terlambat</span></td>
               <td class="aksi">
-                <a href="pengembalian.html" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.html"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
+                <a href="pengembalian.php" class="tombol">Kembalikan</a>
+                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
               </td>
             </tr>
             <tr>
@@ -112,8 +112,8 @@
               <td>12 Okt 2026</td><td>19 Okt 2026</td>
               <td><span class="badge penting">Terlambat</span><small>3 hari terlambat</small></td>
               <td class="aksi">
-                <a href="pengembalian.html" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.html"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
+                <a href="pengembalian.php" class="tombol">Kembalikan</a>
+                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
               </td>
             </tr>
             </tbody>

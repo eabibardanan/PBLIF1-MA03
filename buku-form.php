@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Form Buku - Perpustakaan Kelas TI-2A</title>
+  <title>Form Buku - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,19 +11,19 @@
   <div class="layout">
 
     <aside class="sidebar">
-      <a href="dashboard.html" class="logo">
+      <a href="dashboard.php" class="logo">
         <span class="ikon">▤</span>
-        <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+        <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
       </a>
 
       <p class="judul-menu">Ruang petugas</p>
       <nav>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="buku.html" class="aktif">Buku</a>
-        <a href="anggota.html">Anggota</a>
-        <a href="peminjaman.html">Peminjaman</a>
-        <a href="pengembalian.html">Pengembalian</a>
-        <a href="laporan.html">Laporan</a>
+        <a href="dashboard.php">Dashboard</a>
+        <a href="buku.php" class="aktif">Buku</a>
+        <a href="anggota.php">Anggota</a>
+        <a href="peminjaman.php">Peminjaman</a>
+        <a href="pengembalian.php">Pengembalian</a>
+        <a href="laporan.php">Laporan</a>
       </nav>
 
       <div class="kotak-peran">
@@ -51,17 +51,17 @@
             <h1>Tambah / edit buku</h1>
             <p class="muted">Buku / BK-001 / Edit informasi koleksi</p>
           </div>
-          <a href="buku.html" class="tombol">← Kembali ke buku</a>
+          <a href="buku.php" class="tombol">← Kembali ke buku</a>
         </div>
 
         <div class="dua-kolom">
           <div class="kartu">
             <div class="kartu-kepala tab" style="margin: 0; padding: 14px 18px;">
-              <a href="buku-form.html">Tambah buku</a>
-              <a href="buku-form.html" class="aktif">Edit buku</a>
+              <a href="buku-form.php">Tambah buku</a>
+              <a href="buku-form.php" class="aktif">Edit buku</a>
             </div>
 
-            <form action="buku.html" method="get">
+            <form action="buku.php" method="get">
               <div class="kartu-isi">
                 <h3 style="margin-bottom: 6px;">Edit buku · Laskar Pelangi</h3>
                 <p class="muted" style="margin-bottom: 22px;">Perbarui data di bawah. Tanda * menunjukkan isian wajib.</p>
@@ -114,7 +114,7 @@
               <div class="kartu-kaki">
                 <span>Perubahan belum disimpan.</span>
                 <span class="baris-tombol">
-                  <a href="buku.html" class="tombol">Batal</a>
+                  <a href="buku.php" class="tombol">Batal</a>
                   <button type="submit" class="tombol tombol-gelap">Simpan perubahan</button>
                 </span>
               </div>

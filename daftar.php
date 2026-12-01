@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daftar Anggota - Perpustakaan Kelas TI-2A</title>
+  <title>Daftar Anggota - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   
   <header class="header-publik">
-    <a href="login.html" class="logo">
+    <a href="login.php" class="logo">
       <span class="ikon">▤</span>
-      <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+      <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
     </a>
     <div class="nav-publik">
-      <a href="katalog.html">Tampilan Anggota</a>
-      <span>|</span> <span>Sudah punya akun?</span> <a href="login.html" class="tombol"><b>Masuk</b></a>
+      <a href="katalog.php">Tampilan Anggota</a> 
+      <span>|</span> <span>Sudah punya akun?</span> <a href="login.php" class="tombol"><b>Masuk</b></a>
     </div>
   </header>
 
   <main class="isi-publik">
-    <p class="label-kecil">Perpustakaan Kelas IF-C</p>
+    <p class="label-kecil">Perpustakaan Kelas IF–1C</p>
     <h1 class="judul-besar">Mulai akses koleksi<br>perpustakaan kelas.</h1>
     <p class="muted" style="margin-bottom: 30px;">Daftarkan diri sebagai anggota untuk melihat katalog dan ketersediaan buku di Perpustakaan Kelas TI–2A.</p>
 
@@ -30,7 +30,7 @@
         <h2>Daftar anggota</h2>
         <p class="muted" style="margin: 8px 0 24px;">Lengkapi data diri untuk membuat akun perpustakaan.</p>
 
-        <form action="login.html" method="get">
+        <form action="login.php" method="get">
           <div class="grup">
             <label for="nama">Nama lengkap</label>
             <input type="text" id="nama" name="nama" placeholder="Masukkan nama lengkap">
@@ -78,7 +78,7 @@
         </form>
 
         <p class="muted" style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--garis);">
-          Sudah punya akun? <a href="login.html"><b>Masuk di sini</b></a>
+          Sudah punya akun? <a href="login.php"><b>Masuk di sini</b></a>
         </p>
       </div>
     </div>

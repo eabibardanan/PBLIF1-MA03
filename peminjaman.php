@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Peminjaman - Perpustakaan Kelas TI-2A</title>
+  <title>Peminjaman - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div class="layout">
     <aside class="sidebar">
-      <a href="dashboard.html" class="logo">
+      <a href="dashboard.php" class="logo">
         <span class="ikon">▤</span>
-        <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+        <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
       </a>
 
       <p class="judul-menu">Ruang petugas</p>
       <nav>
-        <a href="dashboard.html">Dashboard</a>
-        <a href="buku.html">Buku</a>
-        <a href="anggota.html">Anggota</a>
-        <a href="peminjaman.html" class="aktif">Peminjaman</a>
-        <a href="pengembalian.html">Pengembalian</a>
-        <a href="laporan.html">Laporan</a>
+        <a href="dashboard.php">Dashboard</a>
+        <a href="buku.php">Buku</a>
+        <a href="anggota.php">Anggota</a>
+        <a href="peminjaman.php" class="aktif">Peminjaman</a>
+        <a href="pengembalian.php">Pengembalian</a>
+        <a href="laporan.php">Laporan</a>
       </nav>
 
       <div class="kotak-peran">
@@ -49,7 +49,7 @@
             <h1>Peminjaman</h1>
             <p class="muted">Catat peminjaman baru. Satu transaksi mencatat satu eksemplar buku.</p>
           </div>
-          <a href="pengembalian.html" class="tombol">→ Lihat transaksi aktif</a>
+          <a href="pengembalian.php" class="tombol">→ Lihat transaksi aktif</a>
         </div>
 
         <div class="dua-kolom lebar-kanan-310" style="grid-template-columns: 1fr 330px;">
@@ -60,7 +60,7 @@
               <h3>Transaksi baru</h3>
               <p class="muted kecil">PJ-009 · Draf belum disimpan · * Isian wajib</p>
             </div>
-            <form action="pengembalian.html" method="get">
+            <form action="pengembalian.php" method="get">
               <div class="kartu-isi">
 
                 <div class="grup">
@@ -109,7 +109,7 @@
                 </div>
               </div>
               <div class="kartu-kaki" style="color: inherit;">
-                <a href="dashboard.html" class="tombol">Batal</a>
+                <a href="dashboard.php" class="tombol">Batal</a>
                 <button type="submit" class="tombol tombol-gelap">✓ Simpan peminjaman</button>
               </div>
             </form>

@@ -408,7 +408,7 @@ a {
   line-height: 1.5;
 }
 
-/* --- Form --- */
+
 label {
   display: block;
   font-weight: bold;
@@ -426,7 +426,7 @@ select {
   border-radius: 4px;
 }
 
-/* Isian yang dikunci (tidak bisa diubah) */
+
 input[readonly] {
   background: var(--abu-muda);
   color: var(--abu-teks);
@@ -442,7 +442,6 @@ input[readonly] {
   margin-top: 6px;
 }
 
-/* Dua isian sebaris */
 .baris-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;

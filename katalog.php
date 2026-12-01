@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Katalog Buku - Perpustakaan Kelas TI-2A</title>
+  <title>Katalog Buku - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -11,14 +11,14 @@
   <div class="layout">
 
     <aside class="sidebar">
-      <a href="katalog.html" class="logo">
+      <a href="katalog.php" class="logo">
         <span class="ikon">▤</span>
-        <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+        <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
       </a>
 
       <p class="judul-menu">Akses anggota</p>
       <nav>
-        <a href="katalog.html" class="aktif">Katalog buku</a>
+        <a href="katalog.php" class="aktif">Katalog buku</a>
       </nav>
 
       <div class="kotak-peran">
@@ -36,7 +36,7 @@
         <div class="kanan">
           <span class="muted">Kamis, 22 Oktober 2026</span>
           <span class="pengguna"><span class="avatar">DS</span> Daniel Siagian</span>
-          </span> <a href="daftar.html" class="tombol"><b>Keluar</b></a>
+          </span> <a href="daftar.php" class="tombol"><b>Keluar</b></a>
         </div>
       </div>
 
@@ -77,42 +77,42 @@
               <td>Laskar Pelangi<small>Andrea Hirata</small></td>
               <td>Fiksi</td><td>2005</td>
               <td><b>3 dari 4</b><small>Tersedia</small></td>
-              <td><a href="katalog.html">Lihat</a></td>
+              <td><a href="katalog.php">Lihat</a></td>
             </tr>
             <tr>
               <td>BK-002</td>
               <td>Bumi Manusia<small>Pramoedya Ananta Toer</small></td>
               <td>Fiksi</td><td>1980</td>
               <td><b>2 dari 3</b><small>Tersedia</small></td>
-              <td><a href="katalog.html">Lihat</a></td>
+              <td><a href="katalog.php">Lihat</a></td>
             </tr>
             <tr>
               <td>BK-003</td>
               <td>Filosofi Teras<small>Henry Manampiring</small></td>
               <td>Pengembangan diri</td><td>2018</td>
               <td><b>2 dari 2</b><small>Tersedia</small></td>
-              <td><a href="katalog.html">Lihat</a></td>
+              <td><a href="katalog.php">Lihat</a></td>
             </tr>
             <tr>
               <td>BK-004</td>
               <td>Atomic Habits<small>James Clear</small></td>
               <td>Pengembangan diri</td><td>2018</td>
               <td><b>1 dari 2</b><small>Tersedia</small></td>
-              <td><a href="katalog.html">Lihat</a></td>
+              <td><a href="katalog.php">Lihat</a></td>
             </tr>
             <tr>
               <td>BK-005</td>
               <td>Dasar Pemrograman Python<small>Budi Raharjo</small></td>
               <td>Teknologi</td><td>2018</td>
               <td><b>0 dari 1</b><small>Stok habis</small></td>
-              <td><a href="katalog.html">Lihat</a></td>
+              <td><a href="katalog.php">Lihat</a></td>
             </tr>
             <tr>
               <td>BK-006</td>
               <td>Sejarah Indonesia<small>M. C. Ricklefs</small></td>
               <td>Sejarah</td><td>2008</td>
               <td><b>3 dari 3</b><small>Tersedia</small></td>
-              <td><a href="katalog.html">Lihat</a></td>
+              <td><a href="katalog.php">Lihat</a></td>
             </tr>
               </tbody>
             </table>

@@ -10,13 +10,13 @@
 
 
   <header class="header-publik">
-    <a href="login.html" class="logo">
+    <a href="login.php" class="logo">
       <span class="ikon">▤</span>
-      <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+      <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
     </a>
     <div class="nav-publik">
-      <a href="katalog.html">Tampilan Anggota </a>
-      <span>|</span> <span>Belum punya akun?</span> <a href="daftar.html" class="tombol"><b>Daftar anggota</b></a>
+      <a href="katalog.php">Tampilan Anggota</a> 
+      <span>|</span> <span>Belum punya akun?</span> <a href="daftar.php" class="tombol"><b>Daftar anggota</b></a>
     </div>
   </header>
 
@@ -25,9 +25,9 @@
 
 
       <section>
-        <p class="label-kecil">Perpustakaan Kelas TI–2A</p>
+        <p class="label-kecil">Perpustakaan Kelas IF–1C</p>
         <h1 class="judul-besar">Selamat datang kembali.</h1>
-        <p class="muted">Masuk untuk mengakses layanan Perpustakaan Kelas TI–2A sesuai hak akses akun Anda.</p>
+        <p class="muted">Masuk untuk mengakses layanan Perpustakaan Kelas IF–1C sesuai hak akses akun Anda.</p>
 
         <div class="daftar-peran">
           <div class="peran">
@@ -47,7 +47,7 @@
           <div class="kartu-isi" style="padding: 32px;">
             <h2>Masuk ke akun Anda</h2>
             <p class="muted" style="margin: 8px 0 24px;">Gunakan akun anggota atau petugas yang telah terdaftar.</p>
-            <form action="dashboard.html" method="get">
+            <form action="dashboard.php" method="get">
               <div class="grup">
                 <label for="akun">Email atau NIM</label>
                 <input type="text" id="akun" name="akun" placeholder="Masukkan email atau NIM">
@@ -60,11 +60,11 @@
                 <label class="centang" for="ingat"><input type="checkbox" id="ingat"> Ingat saya</label>
                 <a href="#"><b>Lupa kata sandi?</b></a>
               </div>
-              <button type="submit" class="tombol tombol-gelap tombol-penuh">Masuk</button>
-            </form>
+              <button type="submit" class="tombol tombol-gelap tombol-penuh">Daftar anggota</button>
+        </form>
 
             <p class="muted" style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--garis);">
-              Belum punya akun? <a href="daftar.html"><b>Daftar anggota</b></a>
+              Belum punya akun? <a href="daftar.php"><b>Daftar anggota</b></a>
             </p>
           </div>
         </div>
@@ -79,7 +79,7 @@
   </main>
 
   <footer class="footer-publik">
-    <span>© 2026 Perpustakaan Kelas TI–2A</span>
+    <span>© 2026 Perpustakaan Kelas IF–1C</span>
     <span>Butuh bantuan? Hubungi petugas perpustakaan.</span>
   </footer>
 
