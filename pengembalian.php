@@ -1,5 +1,59 @@
+<?php
+include 'koneksi.php';
+
+$pesan = '';
+
+
+if (isset($_GET['pesan'])) {
+  if ($_GET['pesan'] == 'tambah') $pesan = "Peminjaman baru berhasil dicatat.";
+  if ($_GET['pesan'] == 'ubah')   $pesan = "Data peminjaman berhasil diubah.";
+}
+
+if (isset($_GET['kembalikan'])) {
+  $id = (int) $_GET['kembalikan'];
+  mysqli_query($koneksi, "UPDATE peminjaman
+                          SET status = 'Dikembalikan', tgl_kembali = CURDATE()
+                          WHERE id = $id AND status = 'Dipinjam'");
+  $pesan = "Pengembalian " . kode('PJ', $id) . " berhasil dicatat. Stok buku bertambah 1.";
+}
+
+
+if (isset($_GET['hapus'])) {
+  $id = (int) $_GET['hapus'];
+  mysqli_query($koneksi, "DELETE FROM peminjaman WHERE id = $id");
+  $pesan = "Transaksi " . kode('PJ', $id) . " berhasil dihapus.";
+}
+
+$tab  = $_GET['tab'] ?? 'aktif';
+$cari = bersih($_GET['cari'] ?? '');
+
+$syarat = "(anggota.nama LIKE '%$cari%' OR buku.judul LIKE '%$cari%')";
+if ($tab == 'aktif')   $syarat .= " AND peminjaman.status = 'Dipinjam'";
+if ($tab == 'kembali') $syarat .= " AND peminjaman.status = 'Dikembalikan'";
+
+
+$daftar = mysqli_query($koneksi, "
+  SELECT peminjaman.*, anggota.nama, buku.judul
+  FROM peminjaman
+  LEFT JOIN anggota ON anggota.id = peminjaman.anggota_id
+  LEFT JOIN buku    ON buku.id    = peminjaman.buku_id
+  WHERE $syarat
+  ORDER BY peminjaman.id DESC
+");
+$total = mysqli_num_rows($daftar);
+
+function hitung($sql) {
+  global $koneksi;
+  return mysqli_fetch_row(mysqli_query($koneksi, $sql))[0];
+}
+$jml_aktif   = hitung("SELECT COUNT(*) FROM peminjaman WHERE status = 'Dipinjam'");
+$jml_kembali = hitung("SELECT COUNT(*) FROM peminjaman WHERE status = 'Dikembalikan'");
+$jml_semua   = $jml_aktif + $jml_kembali;
+
+$hari_ini = date('Y-m-d');
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,7 +63,6 @@
 <body>
 
   <div class="layout">
-
 
     <aside class="sidebar">
       <a href="dashboard.php" class="logo">
@@ -39,7 +92,7 @@
       <div class="topbar">
         <span class="muted">Ruang petugas / Pengembalian</span>
         <div class="kanan">
-          <span class="muted">Kamis, 22 Oktober 2026</span>
+          <span class="muted"><?= tgl($hari_ini) ?></span>
           <span class="pengguna"><span class="avatar">RP</span> Rani · Petugas</span>
         </div>
       </div>
@@ -51,94 +104,75 @@
             <h1>Pengembalian</h1>
             <p class="muted">Temukan transaksi, periksa buku yang diterima, lalu catat pengembalian.</p>
           </div>
+          <a href="peminjaman.php" class="tombol tombol-gelap">+ Catat peminjaman</a>
         </div>
 
-        <div class="info">
-          <span>✓</span>
-          <div>
-            <strong>Pengembalian PJ-004 berhasil dicatat</strong>
-            <span class="muted">Farhan Akbar · Laskar Pelangi · 22 Oktober 2026. Status berubah dari Dipinjam menjadi Dikembalikan. Stok tersedia BK-001 bertambah dari 2 menjadi 3.</span>
-          </div>
-        </div>
+        <?php if ($pesan != '') { ?>
+          <div class="info"><span>✓</span><div><strong><?= aman($pesan) ?></strong></div></div>
+        <?php } ?>
 
         <div class="kartu">
           <div class="kartu-isi" style="padding-bottom: 8px;">
-            <form class="pencarian">
-              <input type="text" placeholder="🔍 Cari kode transaksi, nama peminjam, atau status...">
-              <select><option>Semua status</option><option>Dipinjam</option><option>Terlambat</option><option>Dikembalikan</option></select>
+            <form class="pencarian" method="get">
+              <input type="hidden" name="tab" value="<?= aman($tab) ?>">
+              <input type="text" name="cari" value="<?= aman($cari) ?>" placeholder="🔍 Cari nama peminjam atau judul buku...">
+              <button type="submit" class="tombol">Cari</button>
             </form>
             <div class="tab">
-              <a href="#" class="aktif">Aktif (4)</a>
-              <a href="#">Dikembalikan (4)</a>
-              <a href="#">Semua transaksi (8)</a>
+              <a href="?tab=aktif"   class="<?= $tab == 'aktif'   ? 'aktif' : '' ?>">Aktif (<?= $jml_aktif ?>)</a>
+              <a href="?tab=kembali" class="<?= $tab == 'kembali' ? 'aktif' : '' ?>">Dikembalikan (<?= $jml_kembali ?>)</a>
+              <a href="?tab=semua"   class="<?= $tab == 'semua'   ? 'aktif' : '' ?>">Semua transaksi (<?= $jml_semua ?>)</a>
             </div>
           </div>
           <table>
-            <thead><tr><th>Transaksi</th><th>Peminjam</th><th>Buku</th><th>Tgl pinjam</th><th>Jatuh tempo</th><th>Status</th><th>Aksi</th></tr></thead>
+            <thead><tr><th>Transaksi</th><th>Peminjam</th><th>Buku</th><th>Tgl pinjam</th><th>Jatuh tempo</th><th>Tgl kembali</th><th>Status</th><th>Aksi</th></tr></thead>
             <tbody>
-            <tr>
-              <td>PJ-008</td><td>Citra Nabila</td>
-              <td>Laskar Pelangi<small>BK-001 · 1 eksemplar</small></td>
-              <td>21 Okt 2026</td><td>28 Okt 2026</td>
-              <td><span class="badge">Dipinjam</span></td>
-              <td class="aksi">
-                <a href="pengembalian.php" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
-              </td>
-            </tr>
-            <tr>
-              <td>PJ-007</td><td>Dimas Saputra</td>
-              <td>Atomic Habits<small>BK-004 · 1 eksemplar</small></td>
-              <td>20 Okt 2026</td><td>27 Okt 2026</td>
-              <td><span class="badge">Dipinjam</span></td>
-              <td class="aksi">
-                <a href="pengembalian.php" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
-              </td>
-            </tr>
-            <tr>
-              <td>PJ-006</td><td>Bima Pratama</td>
-              <td>Dasar Pemrograman Python<small>BK-005 · 1 eksemplar</small></td>
-              <td>15 Okt 2026</td><td>21 Okt 2026</td>
-              <td><span class="badge penting">Terlambat</span></td>
-              <td class="aksi">
-                <a href="pengembalian.php" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
-              </td>
-            </tr>
-            <tr>
-              <td>PJ-005</td><td>Alya Putri</td>
-              <td>Bumi Manusia<small>BK-002 · 1 eksemplar</small></td>
-              <td>12 Okt 2026</td><td>19 Okt 2026</td>
-              <td><span class="badge penting">Terlambat</span><small>3 hari terlambat</small></td>
-              <td class="aksi">
-                <a href="pengembalian.php" class="tombol">Kembalikan</a>
-                <div style="margin-top: 8px;"><a href="peminjaman.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></div>
-              </td>
-            </tr>
+            <?php while ($p = mysqli_fetch_assoc($daftar)) {
+              // Hitung terlambat: masih dipinjam dan sudah lewat jatuh tempo
+              $terlambat = $p['status'] == 'Dipinjam' && $p['jatuh_tempo'] < $hari_ini;
+              $lama = (strtotime($hari_ini) - strtotime($p['jatuh_tempo'])) / 86400;
+            ?>
+              <tr>
+                <td><?= kode('PJ', $p['id']) ?></td>
+                <td><?= aman($p['nama'] ?? '(anggota dihapus)') ?></td>
+                <td><?= aman($p['judul'] ?? '(buku dihapus)') ?><small><?= kode('BK', $p['buku_id']) ?> · 1 eksemplar</small></td>
+                <td><?= tgl($p['tgl_pinjam']) ?></td>
+                <td><?= tgl($p['jatuh_tempo']) ?></td>
+                <td><?= tgl($p['tgl_kembali']) ?></td>
+                <td>
+                  <?php if ($terlambat) { ?>
+                    <span class="badge penting">Terlambat</span><small><?= $lama ?> hari terlambat</small>
+                  <?php } else { ?>
+                    <span class="badge"><?= aman($p['status']) ?></span>
+                  <?php } ?>
+                </td>
+                <td class="aksi">
+                  <?php if ($p['status'] == 'Dipinjam') { ?>
+                    <a href="?kembalikan=<?= $p['id'] ?>" class="tombol"
+                       onclick="return confirm('Catat pengembalian <?= kode('PJ', $p['id']) ?>?')">Kembalikan</a>
+                    <div style="margin-top: 8px;">
+                      <a href="peminjaman.php?edit=<?= $p['id'] ?>"><b>Ubah</b></a>
+                  <?php } else { ?>
+                    <div>
+                  <?php } ?>
+                      <a href="?hapus=<?= $p['id'] ?>" class="hapus"
+                         onclick="return confirm('Yakin hapus transaksi <?= kode('PJ', $p['id']) ?>?')">Hapus</a>
+                    </div>
+                </td>
+              </tr>
+            <?php } ?>
+
+            <?php if ($total == 0) { ?>
+              <tr><td colspan="8" class="muted">Tidak ada transaksi.</td></tr>
+            <?php } ?>
             </tbody>
           </table>
           <div class="kartu-kaki">
-            <span>Menampilkan 1–4 dari 4 transaksi aktif</span>
-            <span class="paging">Sebelumnya <span class="nomor">1</span> Berikutnya</span>
+            <span>Menampilkan <?= $total ?> transaksi</span>
           </div>
         </div>
 
-        <div class="kartu" style="margin-top: 24px;">
-          <div class="kartu-kepala">
-            <h3>Pengembalian terakhir</h3>
-            <p class="muted">1 dari 4 transaksi yang sudah dikembalikan pada Oktober 2026.</p>
-          </div>
-          <table>
-            <thead><tr><th>Kode</th><th>Peminjam</th><th>Buku</th><th>Tgl pinjam</th><th>Jatuh tempo</th><th>Tgl kembali</th><th>Status</th></tr></thead>
-            <tbody>
-              <tr><td>PJ-004</td><td>Farhan Akbar</td><td>Laskar Pelangi</td><td>15 Okt 2026</td><td>22 Okt 2026</td><td>22 Okt 2026</td><td><span class="badge">Dikembalikan</span></td></tr>
-            </tbody>
-          </table>
-          <div class="kartu-kaki"><span>Tanggal kembali dicatat saat buku diterima. Transaksi selesai tidak lagi dihitung sebagai pinjaman aktif atau terlambat.</span></div>
-        </div>
-
-        <p class="muted" style="margin-top: 20px;">Ubah untuk koreksi data transaksi. Hapus memerlukan konfirmasi dan penyesuaian stok; riwayat yang sudah selesai tetap disimpan untuk laporan.</p>
+        <p class="muted" style="margin-top: 20px;">Ubah hanya untuk transaksi yang masih aktif. Tanggal kembali dicatat otomatis saat tombol Kembalikan diklik.</p>
 
       </main>
 

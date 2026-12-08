@@ -1,5 +1,87 @@
+<?php
+include 'koneksi.php';
+
+$pesan = '';
+
+// =====================================================
+// 1. HAPUS ANGGOTA  (link: anggota.php?hapus=ID)
+// =====================================================
+if (isset($_GET['hapus'])) {
+  $id = (int) $_GET['hapus'];
+
+  // Cek dulu: masih punya pinjaman aktif atau tidak?
+  $cek = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM peminjaman WHERE anggota_id = $id AND status = 'Dipinjam'");
+  $hasil = mysqli_fetch_assoc($cek);
+
+  if ($hasil['jumlah'] > 0) {
+    $pesan = "Anggota tidak bisa dihapus karena masih punya pinjaman aktif.";
+  } else {
+    mysqli_query($koneksi, "DELETE FROM anggota WHERE id = $id");
+    $pesan = "Anggota berhasil dihapus.";
+  }
+}
+
+// =====================================================
+// 2. SIMPAN ANGGOTA  (tambah baru atau ubah)
+//    id = 0  -> tambah baru
+//    id > 0  -> ubah data lama
+// =====================================================
+if (isset($_POST['simpan'])) {
+  $id    = (int) $_POST['id'];
+  $nama  = bersih($_POST['nama']);
+  $nim   = bersih($_POST['nim']);
+  $kelas = bersih($_POST['kelas']);
+  $telp  = bersih($_POST['telp']);
+  $email = bersih($_POST['email']);
+
+  // NIM tidak boleh sama dengan anggota lain
+  $cek = mysqli_query($koneksi, "SELECT id FROM anggota WHERE nim = '$nim' AND id != $id");
+
+  if ($nama == '' || $nim == '' || $telp == '') {
+    $pesan = "Nama, NIM, dan nomor telepon wajib diisi.";
+  } elseif (mysqli_num_rows($cek) > 0) {
+    $pesan = "NIM $nim sudah dipakai anggota lain.";
+  } elseif ($id == 0) {
+    mysqli_query($koneksi, "INSERT INTO anggota (nama, nim, kelas, telp, email)
+                            VALUES ('$nama', '$nim', '$kelas', '$telp', '$email')");
+    $pesan = "Anggota baru berhasil ditambahkan.";
+  } else {
+    mysqli_query($koneksi, "UPDATE anggota SET nama='$nama', nim='$nim', kelas='$kelas', telp='$telp', email='$email'
+                            WHERE id = $id");
+    $pesan = "Data anggota berhasil diubah.";
+  }
+}
+
+// =====================================================
+// 3. ISI FORM  (kosong untuk tambah, terisi kalau ?edit=ID)
+// =====================================================
+$form = ['id' => 0, 'nama' => '', 'nim' => '', 'kelas' => 'IF-1C', 'telp' => '', 'email' => ''];
+
+if (isset($_GET['edit'])) {
+  $id = (int) $_GET['edit'];
+  $data = mysqli_query($koneksi, "SELECT * FROM anggota WHERE id = $id");
+  if (mysqli_num_rows($data) > 0) {
+    $form = mysqli_fetch_assoc($data);
+  }
+}
+
+// =====================================================
+// 4. AMBIL DAFTAR ANGGOTA  (bisa dicari)
+// =====================================================
+$cari = bersih($_GET['cari'] ?? '');
+
+$daftar = mysqli_query($koneksi, "
+  SELECT anggota.*,
+         (SELECT COUNT(*) FROM peminjaman
+          WHERE peminjaman.anggota_id = anggota.id AND status = 'Dipinjam') AS pinjaman
+  FROM anggota
+  WHERE nama LIKE '%$cari%' OR nim LIKE '%$cari%'
+  ORDER BY id
+");
+$total = mysqli_num_rows($daftar);
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -38,7 +120,7 @@
       <div class="topbar">
         <span class="muted">Ruang petugas / Anggota</span>
         <div class="kanan">
-          <span class="muted">Kamis, 22 Oktober 2026</span>
+          <span class="muted"><?= tgl(date('Y-m-d')) ?></span>
           <span class="pengguna"><span class="avatar">RP</span> Rani · Petugas</span>
         </div>
       </div>
@@ -48,13 +130,18 @@
         <div class="judul-halaman">
           <div>
             <h1>Anggota</h1>
-            <p class="muted">6 anggota terdaftar · Kelola identitas dan kontak peminjam kelas TI–2A.</p>
+            <p class="muted"><?= $total ?> anggota terdaftar · Kelola identitas dan kontak peminjam kelas IF–1C.</p>
           </div>
-          <a href="anggota-form.php" class="tombol tombol-gelap">+ Tambah anggota</a>
+          <a href="anggota.php" class="tombol tombol-gelap">+ Tambah anggota</a>
         </div>
+
+        <?php if ($pesan != '') { ?>
+          <div class="info"><span>ⓘ</span><div><strong><?= aman($pesan) ?></strong></div></div>
+        <?php } ?>
 
         <div class="dua-kolom lebar-kanan-310">
 
+          <!-- ========== KIRI: TABEL ANGGOTA ========== -->
           <div>
             <div class="kartu">
               <div class="kartu-kepala">
@@ -62,43 +149,35 @@
                 <p class="muted">Pilih Ubah pada baris untuk membuka form di samping.</p>
               </div>
               <div class="kartu-isi" style="padding-bottom: 8px;">
-                <form class="pencarian">
-                  <input type="text" placeholder="🔍 Cari nama, NIM, atau kode anggota...">
-                  <select><option>Kelas TI–2A</option></select>
+                <form class="pencarian" method="get">
+                  <input type="text" name="cari" value="<?= aman($cari) ?>" placeholder="🔍 Cari nama atau NIM...">
+                  <button type="submit" class="tombol">Cari</button>
                 </form>
               </div>
               <table>
                 <thead><tr><th>Kode</th><th>Nama anggota</th><th>NIM</th><th>Pinjaman</th><th>Aksi</th></tr></thead>
                 <tbody>
-            <tr>
-              <td>AG-001</td><td>Alya Putri</td><td>260101001</td><td>1</td>
-              <td class="aksi"><a href="anggota-form.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></td>
-            </tr>
-            <tr>
-              <td>AG-002</td><td>Bima Pratama</td><td>260101002</td><td>1</td>
-              <td class="aksi"><a href="anggota-form.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></td>
-            </tr>
-            <tr>
-              <td>AG-003</td><td>Citra Nabila</td><td>260101003</td><td>1</td>
-              <td class="aksi"><a href="anggota-form.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></td>
-            </tr>
-            <tr>
-              <td>AG-004</td><td>Dimas Saputra</td><td>260101004</td><td>1</td>
-              <td class="aksi"><a href="anggota-form.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></td>
-            </tr>
-            <tr class="dipilih">
-              <td>AG-005</td><td>Eka Lestari</td><td>260101005</td><td>0</td>
-              <td class="aksi"><a href="anggota-form.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></td>
-            </tr>
-            <tr>
-              <td>AG-006</td><td>Farhan Akbar</td><td>260101006</td><td>0</td>
-              <td class="aksi"><a href="anggota-form.php"><b>Ubah</b></a><a href="#" class="hapus">Hapus</a></td>
-            </tr>
+                <?php while ($a = mysqli_fetch_assoc($daftar)) { ?>
+                  <tr class="<?= $a['id'] == $form['id'] ? 'dipilih' : '' ?>">
+                    <td><?= kode('AG', $a['id']) ?></td>
+                    <td><?= aman($a['nama']) ?></td>
+                    <td><?= aman($a['nim']) ?></td>
+                    <td><?= $a['pinjaman'] ?></td>
+                    <td class="aksi">
+                      <a href="anggota.php?edit=<?= $a['id'] ?>"><b>Ubah</b></a>
+                      <a href="anggota.php?hapus=<?= $a['id'] ?>" class="hapus"
+                         onclick="return confirm('Yakin hapus <?= aman($a['nama']) ?>?')">Hapus</a>
+                    </td>
+                  </tr>
+                <?php } ?>
+
+                <?php if ($total == 0) { ?>
+                  <tr><td colspan="5" class="muted">Belum ada anggota.</td></tr>
+                <?php } ?>
                 </tbody>
               </table>
               <div class="kartu-kaki">
-                <span>1–6 dari 6 anggota</span>
-                <span class="paging">Sebelumnya <span class="nomor">1</span> Berikutnya</span>
+                <span>Menampilkan <?= $total ?> anggota</span>
               </div>
             </div>
 
@@ -106,35 +185,56 @@
               <span>ⓘ</span>
               <div>
                 <strong>Aturan penghapusan anggota</strong>
-                <span class="muted">Anggota yang masih memiliki pinjaman aktif tidak dapat dihapus. Hapus hanya tersedia setelah semua buku dikembalikan dan petugas mengonfirmasi tindakan.</span>
+                <span class="muted">Anggota yang masih punya pinjaman aktif tidak bisa dihapus. Kembalikan dulu semua bukunya.</span>
               </div>
             </div>
           </div>
 
+          <!-- ========== KANAN: FORM TAMBAH / EDIT ========== -->
           <div class="kartu">
             <div class="kartu-kepala">
-              <h3>Edit anggota</h3>
-              <p class="muted">AG-005 · Eka Lestari</p>
+              <?php if ($form['id'] == 0) { ?>
+                <h3>Tambah anggota</h3>
+                <p class="muted">Kode anggota dibuat otomatis.</p>
+              <?php } else { ?>
+                <h3>Edit anggota</h3>
+                <p class="muted"><?= kode('AG', $form['id']) ?> · <?= aman($form['nama']) ?></p>
+              <?php } ?>
             </div>
-            <form action="anggota-form.php" method="get">
+
+            <form action="anggota.php" method="post">
+              <!-- id disembunyikan: 0 = tambah, selain 0 = edit -->
+              <input type="hidden" name="id" value="<?= $form['id'] ?>">
+
               <div class="kartu-isi">
-                <div class="baris-2 grup" style="grid-template-columns: 1fr 1fr; gap: 12px;">
-                  <div><label for="kode">Kode anggota</label><input type="text" id="kode" value="AG-005" readonly></div>
-                  <div><label for="kelas">Kelas *</label><select id="kelas"><option>TI–2A</option></select></div>
+                <div class="grup">
+                  <label for="kelas">Kelas *</label>
+                  <input type="text" id="kelas" name="kelas" value="<?= aman($form['kelas']) ?>" readonly>
                 </div>
-                <div class="grup"><label for="nama">Nama lengkap *</label><input type="text" id="nama" value="Eka Lestari" required></div>
+                <div class="grup">
+                  <label for="nama">Nama lengkap *</label>
+                  <input type="text" id="nama" name="nama" value="<?= aman($form['nama']) ?>" required>
+                </div>
                 <div class="grup">
                   <label for="nim">NIM *</label>
-                  <input type="text" id="nim" value="260101005" required>
+                  <input type="text" id="nim" name="nim" value="<?= aman($form['nim']) ?>" required>
                   <p class="bantuan">NIM harus unik untuk setiap anggota.</p>
                 </div>
-                <div class="grup"><label for="telp">Nomor telepon *</label><input type="tel" id="telp" value="0812 3400 1005" required></div>
-                <div class="grup"><label for="email">Email</label><input type="email" id="email" value="eka.lestari@kampus.ac.id"></div>
+                <div class="grup">
+                  <label for="telp">Nomor telepon *</label>
+                  <input type="tel" id="telp" name="telp" value="<?= aman($form['telp']) ?>" required>
+                </div>
+                <div class="grup">
+                  <label for="email">Email</label>
+                  <input type="email" id="email" name="email" value="<?= aman($form['email']) ?>">
+                </div>
                 <div class="baris-tombol" style="justify-content: flex-start;">
                   <a href="anggota.php" class="tombol">Batal</a>
-                  <button type="submit" class="tombol tombol-gelap">Simpan perubahan</button>
+                  <button type="submit" name="simpan" class="tombol tombol-gelap">
+                    <?= $form['id'] == 0 ? 'Tambah anggota' : 'Simpan perubahan' ?>
+                  </button>
                 </div>
-                <p class="muted kecil" style="margin-top: 18px; line-height: 1.5;">* Wajib diisi. Tambah anggota membuka form kosong dengan kode otomatis AG-007.</p>
+                <p class="muted kecil" style="margin-top: 18px;">* Wajib diisi.</p>
               </div>
             </form>
           </div>
