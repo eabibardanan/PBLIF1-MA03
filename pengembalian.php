@@ -78,6 +78,7 @@ $hari_ini = date('Y-m-d');
         <a href="peminjaman.php">Peminjaman</a>
         <a href="pengembalian.php" class="aktif">Pengembalian</a>
         <a href="laporan.php">Laporan</a>
+        <a href="login.php" class="tombol"><b>Keluar</b></a>
       </nav>
 
       <div class="kotak-peran">
@@ -93,7 +94,7 @@ $hari_ini = date('Y-m-d');
         <span class="muted">Ruang petugas / Pengembalian</span>
         <div class="kanan">
           <span class="muted"><?= tgl($hari_ini) ?></span>
-          <span class="pengguna"><span class="avatar">RP</span> Rani · Petugas</span>
+          <span class="pengguna"><span class="avatar">AP</span> Abib · Petugas</span>
         </div>
       </div>
 

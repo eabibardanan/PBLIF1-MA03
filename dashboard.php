@@ -29,7 +29,7 @@ error_reporting(E_ALL);
         <a href="peminjaman.php">Peminjaman</a>
         <a href="pengembalian.php">Pengembalian</a>
         <a href="laporan.php">Laporan</a>
-        <a href="daftar.php" class="tombol"><b>Keluar</b></a>
+        <a href="login.php" class="tombol"><b>Keluar</b></a>
       </nav>
 
       <div class="kotak-peran">
@@ -47,7 +47,7 @@ error_reporting(E_ALL);
       <div class="topbar">
         <span class="muted">Ruang petugas / Dashboard</span>
         <div class="kanan">
-          <span class="muted">Kamis, 22 Oktober 2026</span>
+          <span class="muted">08 Des 2026</span>
           <span class="pengguna"><span class="avatar">AP</span> Abib · Petugas</span>
         </div>
       </div>

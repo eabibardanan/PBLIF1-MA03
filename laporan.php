@@ -24,6 +24,7 @@
         <a href="peminjaman.php">Peminjaman</a>
         <a href="pengembalian.php">Pengembalian</a>
         <a href="laporan.php" class="aktif">Laporan</a>
+        <a href="login.php" class="tombol"><b>Keluar</b></a>
       </nav>
 
       <div class="kotak-peran">
@@ -40,8 +41,8 @@
       <div class="topbar">
         <span class="muted">Ruang petugas / Laporan</span>
         <div class="kanan">
-          <span class="muted">Kamis, 22 Oktober 2026</span>
-          <span class="pengguna"><span class="avatar">RP</span> Rani · Petugas</span>
+          <span class="muted">08 Des 2026</span>
+          <span class="pengguna"><span class="avatar">AP</span> Abib · Petugas</span>
         </div>
       </div>
 

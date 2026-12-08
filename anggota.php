@@ -3,13 +3,8 @@ include 'koneksi.php';
 
 $pesan = '';
 
-// =====================================================
-// 1. HAPUS ANGGOTA  (link: anggota.php?hapus=ID)
-// =====================================================
 if (isset($_GET['hapus'])) {
   $id = (int) $_GET['hapus'];
-
-  // Cek dulu: masih punya pinjaman aktif atau tidak?
   $cek = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM peminjaman WHERE anggota_id = $id AND status = 'Dipinjam'");
   $hasil = mysqli_fetch_assoc($cek);
 
@@ -21,11 +16,7 @@ if (isset($_GET['hapus'])) {
   }
 }
 
-// =====================================================
-// 2. SIMPAN ANGGOTA  (tambah baru atau ubah)
-//    id = 0  -> tambah baru
-//    id > 0  -> ubah data lama
-// =====================================================
+
 if (isset($_POST['simpan'])) {
   $id    = (int) $_POST['id'];
   $nama  = bersih($_POST['nama']);
@@ -34,7 +25,7 @@ if (isset($_POST['simpan'])) {
   $telp  = bersih($_POST['telp']);
   $email = bersih($_POST['email']);
 
-  // NIM tidak boleh sama dengan anggota lain
+
   $cek = mysqli_query($koneksi, "SELECT id FROM anggota WHERE nim = '$nim' AND id != $id");
 
   if ($nama == '' || $nim == '' || $telp == '') {
@@ -52,9 +43,7 @@ if (isset($_POST['simpan'])) {
   }
 }
 
-// =====================================================
-// 3. ISI FORM  (kosong untuk tambah, terisi kalau ?edit=ID)
-// =====================================================
+
 $form = ['id' => 0, 'nama' => '', 'nim' => '', 'kelas' => 'IF-1C', 'telp' => '', 'email' => ''];
 
 if (isset($_GET['edit'])) {
@@ -65,9 +54,7 @@ if (isset($_GET['edit'])) {
   }
 }
 
-// =====================================================
-// 4. AMBIL DAFTAR ANGGOTA  (bisa dicari)
-// =====================================================
+
 $cari = bersih($_GET['cari'] ?? '');
 
 $daftar = mysqli_query($koneksi, "
@@ -105,6 +92,7 @@ $total = mysqli_num_rows($daftar);
         <a href="peminjaman.php">Peminjaman</a>
         <a href="pengembalian.php">Pengembalian</a>
         <a href="laporan.php">Laporan</a>
+        <a href="login.php" class="tombol"><b>Keluar</b></a>
       </nav>
 
       <div class="kotak-peran">
@@ -121,7 +109,7 @@ $total = mysqli_num_rows($daftar);
         <span class="muted">Ruang petugas / Anggota</span>
         <div class="kanan">
           <span class="muted"><?= tgl(date('Y-m-d')) ?></span>
-          <span class="pengguna"><span class="avatar">RP</span> Rani · Petugas</span>
+          <span class="pengguna"><span class="avatar">AP</span> Abib · Petugas</span>
         </div>
       </div>
 

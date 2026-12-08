@@ -3,11 +3,6 @@ include 'koneksi.php';
 
 $pesan = '';
 
-// =====================================================
-// 1. SIMPAN PEMINJAMAN  (tambah baru atau ubah)
-//    id = 0  -> transaksi baru
-//    id > 0  -> ubah transaksi lama
-// =====================================================
 if (isset($_POST['simpan'])) {
   $id          = (int) $_POST['id'];
   $anggota_id  = (int) $_POST['anggota_id'];
@@ -15,8 +10,7 @@ if (isset($_POST['simpan'])) {
   $tgl_pinjam  = bersih($_POST['tgl_pinjam']);
   $jatuh_tempo = bersih($_POST['jatuh_tempo']);
 
-  // Hitung stok tersedia buku yang dipilih
-  // (transaksi yang sedang diedit tidak ikut dihitung)
+
   $cek = mysqli_query($koneksi, "
     SELECT stok - (SELECT COUNT(*) FROM peminjaman
                    WHERE buku_id = $buku_id AND status = 'Dipinjam' AND id != $id) AS tersedia
@@ -45,9 +39,6 @@ if (isset($_POST['simpan'])) {
   }
 }
 
-// =====================================================
-// 2. ISI FORM  (kosong untuk baru, terisi kalau ?edit=ID)
-// =====================================================
 $form = [
   'id'          => 0,
   'anggota_id'  => 0,
@@ -64,14 +55,10 @@ if (isset($_GET['edit'])) {
   }
 }
 
-// Kalau form gagal disimpan, isi lagi dengan data yang tadi diketik
 if (isset($_POST['simpan'])) {
   $form = $_POST;
 }
 
-// =====================================================
-// 3. AMBIL DATA UNTUK PILIHAN (dropdown)
-// =====================================================
 $anggota = mysqli_query($koneksi, "SELECT * FROM anggota ORDER BY nama");
 
 $buku = mysqli_query($koneksi, "
@@ -106,6 +93,7 @@ $buku = mysqli_query($koneksi, "
         <a href="peminjaman.php" class="aktif">Peminjaman</a>
         <a href="pengembalian.php">Pengembalian</a>
         <a href="laporan.php">Laporan</a>
+        <a href="login.php" class="tombol"><b>Keluar</b></a>
       </nav>
 
       <div class="kotak-peran">
@@ -121,7 +109,7 @@ $buku = mysqli_query($koneksi, "
         <span class="muted">Ruang petugas / Peminjaman</span>
         <div class="kanan">
           <span class="muted"><?= tgl(date('Y-m-d')) ?></span>
-          <span class="pengguna"><span class="avatar">RP</span> Rani · Petugas</span>
+          <span class="pengguna"><span class="avatar">AP</span> Abib · Petugas</span>
         </div>
       </div>
 
@@ -175,7 +163,6 @@ $buku = mysqli_query($koneksi, "
                   <select id="buku" name="buku_id" required>
                     <option value="">-- Pilih buku --</option>
                     <?php while ($b = mysqli_fetch_assoc($buku)) {
-                      // Buku yang sedang dipinjam di transaksi ini tetap boleh dipilih
                       $dipilih = $b['id'] == $form['buku_id'];
                       $habis   = $b['tersedia'] <= 0 && !$dipilih;
                     ?>
@@ -209,7 +196,7 @@ $buku = mysqli_query($koneksi, "
             </form>
           </div>
 
-          <!-- ========== KANAN: KETERANGAN ========== -->
+          
           <div>
             <div class="kartu" style="margin-bottom: 20px;">
               <div class="kartu-kepala"><h3>Aturan peminjaman</h3></div>
