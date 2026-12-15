@@ -10,25 +10,33 @@ if (isset($_POST['simpan'])) {
   $tgl_pinjam  = bersih($_POST['tgl_pinjam']);
   $jatuh_tempo = bersih($_POST['jatuh_tempo']);
 
+  $hasil_stok = mysqli_query($koneksi, "SELECT stok FROM buku WHERE id = $buku_id");
+  $data_stok = mysqli_fetch_assoc($hasil_stok);
 
-  $cek = mysqli_query($koneksi, "
-    SELECT stok - (SELECT COUNT(*) FROM peminjaman
-                   WHERE buku_id = $buku_id AND status = 'Dipinjam' AND id != $id) AS tersedia
-    FROM buku WHERE id = $buku_id
-  ");
-  $buku = mysqli_fetch_assoc($cek);
+  $hasil_pinjam = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM peminjaman
+                                          WHERE buku_id = $buku_id AND status = 'Dipinjam' AND id != $id");
+  $data_pinjam = mysqli_fetch_assoc($hasil_pinjam);
+
+  $tersedia = 0;
+  if ($data_stok) {
+    $tersedia = $data_stok['stok'] - $data_pinjam['jumlah'];
+  }
 
   if ($anggota_id == 0 || $buku_id == 0) {
     $pesan = "Pilih anggota dan buku terlebih dahulu.";
+
   } elseif ($jatuh_tempo < $tgl_pinjam) {
     $pesan = "Tanggal jatuh tempo tidak boleh sebelum tanggal pinjam.";
-  } elseif (!$buku || $buku['tersedia'] <= 0) {
+
+  } elseif ($tersedia <= 0) {
     $pesan = "Stok buku habis, peminjaman tidak bisa disimpan.";
+
   } elseif ($id == 0) {
     mysqli_query($koneksi, "INSERT INTO peminjaman (anggota_id, buku_id, tgl_pinjam, jatuh_tempo, status)
                             VALUES ($anggota_id, $buku_id, '$tgl_pinjam', '$jatuh_tempo', 'Dipinjam')");
     header("Location: pengembalian.php?pesan=tambah");
     exit;
+
   } else {
     mysqli_query($koneksi, "UPDATE peminjaman
                             SET anggota_id = $anggota_id, buku_id = $buku_id,
@@ -44,14 +52,15 @@ $form = [
   'anggota_id'  => 0,
   'buku_id'     => 0,
   'tgl_pinjam'  => date('Y-m-d'),
-  'jatuh_tempo' => date('Y-m-d', strtotime('+7 days')),
+  'jatuh_tempo' => date('Y-m-d', strtotime('+7 days'))
 ];
 
 if (isset($_GET['edit'])) {
   $id = (int) $_GET['edit'];
-  $data = mysqli_query($koneksi, "SELECT * FROM peminjaman WHERE id = $id AND status = 'Dipinjam'");
-  if (mysqli_num_rows($data) > 0) {
-    $form = mysqli_fetch_assoc($data);
+  $data_edit = mysqli_query($koneksi, "SELECT * FROM peminjaman WHERE id = $id AND status = 'Dipinjam'");
+
+  if (mysqli_num_rows($data_edit) > 0) {
+    $form = mysqli_fetch_assoc($data_edit);
   }
 }
 
@@ -59,14 +68,14 @@ if (isset($_POST['simpan'])) {
   $form = $_POST;
 }
 
-$anggota = mysqli_query($koneksi, "SELECT * FROM anggota ORDER BY nama");
+if ($form['id'] == 0) {
+  $teks_tombol = '✓ Simpan peminjaman';
+} else {
+  $teks_tombol = '✓ Simpan perubahan';
+}
 
-$buku = mysqli_query($koneksi, "
-  SELECT buku.*,
-         stok - (SELECT COUNT(*) FROM peminjaman
-                 WHERE peminjaman.buku_id = buku.id AND status = 'Dipinjam') AS tersedia
-  FROM buku ORDER BY id
-");
+$daftar_anggota = mysqli_query($koneksi, "SELECT * FROM anggota ORDER BY nama");
+$daftar_buku    = mysqli_query($koneksi, "SELECT * FROM buku ORDER BY id");
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -79,6 +88,7 @@ $buku = mysqli_query($koneksi, "
 <body>
 
   <div class="layout">
+
     <aside class="sidebar">
       <a href="dashboard.php" class="logo">
         <span class="ikon">▤</span>
@@ -105,10 +115,11 @@ $buku = mysqli_query($koneksi, "
     </aside>
 
     <div class="utama">
+
       <div class="topbar">
         <span class="muted">Ruang petugas / Peminjaman</span>
         <div class="kanan">
-          <span class="muted"><?= tgl(date('Y-m-d')) ?></span>
+          <span class="muted"><?php echo tgl(date('Y-m-d')); ?></span>
           <span class="pengguna"><span class="avatar">AP</span> Abib · Petugas</span>
         </div>
       </div>
@@ -124,25 +135,24 @@ $buku = mysqli_query($koneksi, "
         </div>
 
         <?php if ($pesan != '') { ?>
-          <div class="info"><span>⚠</span><div><strong><?= aman($pesan) ?></strong></div></div>
+          <div class="info"><span>⚠</span><div><strong><?php echo aman($pesan); ?></strong></div></div>
         <?php } ?>
 
         <div class="dua-kolom" style="grid-template-columns: 1fr 330px;">
 
-          <!-- ========== KIRI: FORM ========== -->
           <div class="kartu">
             <div class="kartu-kepala">
               <?php if ($form['id'] == 0) { ?>
                 <h3>Transaksi baru</h3>
                 <p class="muted kecil">Kode transaksi dibuat otomatis · * Isian wajib</p>
               <?php } else { ?>
-                <h3>Ubah transaksi <?= kode('PJ', $form['id']) ?></h3>
+                <h3>Ubah transaksi <?php echo kode('PJ', $form['id']); ?></h3>
                 <p class="muted kecil">Koreksi data peminjaman · * Isian wajib</p>
               <?php } ?>
             </div>
 
             <form action="peminjaman.php" method="post">
-              <input type="hidden" name="id" value="<?= (int) $form['id'] ?>">
+              <input type="hidden" name="id" value="<?php echo (int) $form['id']; ?>">
 
               <div class="kartu-isi">
 
@@ -150,11 +160,19 @@ $buku = mysqli_query($koneksi, "
                   <label for="anggota">Anggota / peminjam *</label>
                   <select id="anggota" name="anggota_id" required>
                     <option value="">-- Pilih anggota --</option>
-                    <?php while ($a = mysqli_fetch_assoc($anggota)) { ?>
-                      <option value="<?= $a['id'] ?>" <?= $a['id'] == $form['anggota_id'] ? 'selected' : '' ?>>
-                        <?= kode('AG', $a['id']) ?> · <?= aman($a['nama']) ?> · <?= aman($a['nim']) ?>
+
+                    <?php while ($baris_anggota = mysqli_fetch_assoc($daftar_anggota)) { ?>
+                      <?php
+                      $tanda_pilih = '';
+                      if ($baris_anggota['id'] == $form['anggota_id']) {
+                        $tanda_pilih = 'selected';
+                      }
+                      ?>
+                      <option value="<?php echo $baris_anggota['id']; ?>" <?php echo $tanda_pilih; ?>>
+                        <?php echo kode('AG', $baris_anggota['id']); ?> · <?php echo aman($baris_anggota['nama']); ?> · <?php echo aman($baris_anggota['nim']); ?>
                       </option>
                     <?php } ?>
+
                   </select>
                 </div>
 
@@ -162,15 +180,47 @@ $buku = mysqli_query($koneksi, "
                   <label for="buku">Buku *</label>
                   <select id="buku" name="buku_id" required>
                     <option value="">-- Pilih buku --</option>
-                    <?php while ($b = mysqli_fetch_assoc($buku)) {
-                      $dipilih = $b['id'] == $form['buku_id'];
-                      $habis   = $b['tersedia'] <= 0 && !$dipilih;
-                    ?>
-                      <option value="<?= $b['id'] ?>" <?= $dipilih ? 'selected' : '' ?> <?= $habis ? 'disabled' : '' ?>>
-                        <?= kode('BK', $b['id']) ?> · <?= aman($b['judul']) ?>
-                        (<?= $habis ? 'stok habis' : $b['tersedia'] . ' tersedia' ?>)
+
+                    <?php while ($baris_buku = mysqli_fetch_assoc($daftar_buku)) { ?>
+                      <?php
+                      $id_buku = $baris_buku['id'];
+
+                      $hasil_hitung = mysqli_query($koneksi, "SELECT COUNT(*) AS jumlah FROM peminjaman
+                                                              WHERE buku_id = $id_buku AND status = 'Dipinjam'");
+                      $data_hitung = mysqli_fetch_assoc($hasil_hitung);
+                      $stok_tersedia = $baris_buku['stok'] - $data_hitung['jumlah'];
+
+                      $dipilih = false;
+                      if ($baris_buku['id'] == $form['buku_id']) {
+                        $dipilih = true;
+                      }
+
+                      $habis = false;
+                      if ($stok_tersedia <= 0 && $dipilih == false) {
+                        $habis = true;
+                      }
+
+                      $tanda_pilih = '';
+                      if ($dipilih) {
+                        $tanda_pilih = 'selected';
+                      }
+
+                      $tanda_mati = '';
+                      if ($habis) {
+                        $tanda_mati = 'disabled';
+                      }
+
+                      if ($habis) {
+                        $keterangan = 'stok habis';
+                      } else {
+                        $keterangan = $stok_tersedia . ' tersedia';
+                      }
+                      ?>
+                      <option value="<?php echo $baris_buku['id']; ?>" <?php echo $tanda_pilih; ?> <?php echo $tanda_mati; ?>>
+                        <?php echo kode('BK', $baris_buku['id']); ?> · <?php echo aman($baris_buku['judul']); ?> (<?php echo $keterangan; ?>)
                       </option>
                     <?php } ?>
+
                   </select>
                   <p class="bantuan">Buku dengan stok habis tidak bisa dipilih.</p>
                 </div>
@@ -178,25 +228,22 @@ $buku = mysqli_query($koneksi, "
                 <div class="baris-2 grup">
                   <div>
                     <label for="pinjam">Tanggal pinjam *</label>
-                    <input type="date" id="pinjam" name="tgl_pinjam" value="<?= aman($form['tgl_pinjam']) ?>" required>
+                    <input type="date" id="pinjam" name="tgl_pinjam" value="<?php echo aman($form['tgl_pinjam']); ?>" required>
                   </div>
                   <div>
                     <label for="tempo">Tanggal jatuh tempo *</label>
-                    <input type="date" id="tempo" name="jatuh_tempo" value="<?= aman($form['jatuh_tempo']) ?>" required>
+                    <input type="date" id="tempo" name="jatuh_tempo" value="<?php echo aman($form['jatuh_tempo']); ?>" required>
                   </div>
                 </div>
 
               </div>
               <div class="kartu-kaki" style="color: inherit;">
                 <a href="pengembalian.php" class="tombol">Batal</a>
-                <button type="submit" name="simpan" class="tombol tombol-gelap">
-                  ✓ <?= $form['id'] == 0 ? 'Simpan peminjaman' : 'Simpan perubahan' ?>
-                </button>
+                <button type="submit" name="simpan" class="tombol tombol-gelap"><?php echo $teks_tombol; ?></button>
               </div>
             </form>
           </div>
 
-          
           <div>
             <div class="kartu" style="margin-bottom: 20px;">
               <div class="kartu-kepala"><h3>Aturan peminjaman</h3></div>

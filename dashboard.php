@@ -1,4 +1,4 @@
-<?php
+]<?php
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 ?>
@@ -7,18 +7,17 @@ error_reporting(E_ALL);
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - Perpustakaan Kelas TI–2A</title>
+  <title>Dashboard - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <div class="layout">
 
-    <!-- SIDEBAR -->
     <aside class="sidebar">
       <a href="dashboard.php" class="logo">
         <span class="ikon">▤</span>
-        <span><strong>Perpustakaan</strong><small>KELAS TI–2A</small></span>
+        <span><strong>Perpustakaan</strong><small>KELAS IF–1C</small></span>
       </a>
 
       <p class="judul-menu">Ruang petugas</p>
@@ -40,10 +39,8 @@ error_reporting(E_ALL);
       <p class="semester">Semester ganjil 2026/2027</p>
     </aside>
 
-    <!-- AREA UTAMA -->
     <div class="utama">
 
-      <!-- TOPBAR -->
       <div class="topbar">
         <span class="muted">Ruang petugas / Dashboard</span>
         <div class="kanan">
@@ -57,20 +54,18 @@ error_reporting(E_ALL);
         <div class="judul-halaman">
           <div>
             <h1>Dashboard petugas</h1>
-            <p class="muted">Ringkasan koleksi dan aktivitas peminjaman perpustakaan kelas TI–2A.</p>
+            <p class="muted">Ringkasan koleksi dan aktivitas peminjaman perpustakaan kelas IF–1C.</p>
           </div>
           <a href="peminjaman.php" class="tombol tombol-gelap">+ Catat peminjaman</a>
         </div>
 
-        <!-- STATISTIK -->
         <div class="statistik">
           <div class="kotak"><p class="muted">Total buku</p><p class="angka">15</p><p class="muted kecil">6 judul · 11 eksemplar tersedia</p></div>
-          <div class="kotak"><p class="muted">Anggota terdaftar</p><p class="angka">6</p><p class="muted kecil">Seluruh anggota kelas TI–2A</p></div>
+          <div class="kotak"><p class="muted">Anggota terdaftar</p><p class="angka">6</p><p class="muted kecil">Seluruh anggota kelas IF–1C</p></div>
           <div class="kotak"><p class="muted">Buku dipinjam</p><p class="angka">4</p><p class="muted kecil">4 transaksi aktif · 1 buku per transaksi</p></div>
           <div class="kotak"><p class="muted">Transaksi terlambat</p><p class="angka">2</p><p class="muted kecil">Termasuk dalam 4 transaksi aktif</p></div>
         </div>
 
-        <!-- PERINGATAN -->
         <div class="info">
           <span>⚠</span>
           <div>
@@ -81,7 +76,6 @@ error_reporting(E_ALL);
           </div>
         </div>
 
-        <!-- PEMINJAMAN AKTIF -->
         <div class="kartu">
           <div class="kartu-kepala">
             <h3>Peminjaman aktif</h3>

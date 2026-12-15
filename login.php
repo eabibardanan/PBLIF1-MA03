@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Masuk - Perpustakaan Kelas TI-2A</title>
+  <title>Masuk - Perpustakaan Kelas IF–1C</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -60,7 +60,7 @@
                 <label class="centang" for="ingat"><input type="checkbox" id="ingat"> Ingat saya</label>
                 <a href="#"><b>Lupa kata sandi?</b></a>
               </div>
-              <button type="submit" class="tombol tombol-gelap tombol-penuh">Daftar anggota</button>
+              <button type="submit" class="tombol tombol-gelap tombol-penuh">Masuk</button>
         </form>
 
             <p class="muted" style="text-align: center; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--garis);">
