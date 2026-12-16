@@ -1,6 +1,6 @@
-]<?php
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
+<?php
+require 'koleksi.php';
+$laporan = false;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -44,7 +44,7 @@ error_reporting(E_ALL);
       <div class="topbar">
         <span class="muted">Ruang petugas / Dashboard</span>
         <div class="kanan">
-          <span class="muted">08 Des 2026</span>
+          <span class="muted"><?= tgl(date('Y-m-d')) ?></span>
           <span class="pengguna"><span class="avatar">AP</span> Abib · Petugas</span>
         </div>
       </div>
@@ -58,68 +58,5 @@ error_reporting(E_ALL);
           </div>
           <a href="peminjaman.php" class="tombol tombol-gelap">+ Catat peminjaman</a>
         </div>
-
-        <div class="statistik">
-          <div class="kotak"><p class="muted">Total buku</p><p class="angka">15</p><p class="muted kecil">6 judul · 11 eksemplar tersedia</p></div>
-          <div class="kotak"><p class="muted">Anggota terdaftar</p><p class="angka">6</p><p class="muted kecil">Seluruh anggota kelas IF–1C</p></div>
-          <div class="kotak"><p class="muted">Buku dipinjam</p><p class="angka">4</p><p class="muted kecil">4 transaksi aktif · 1 buku per transaksi</p></div>
-          <div class="kotak"><p class="muted">Transaksi terlambat</p><p class="angka">2</p><p class="muted kecil">Termasuk dalam 4 transaksi aktif</p></div>
-        </div>
-
-        <div class="info">
-          <span>⚠</span>
-          <div>
-            <strong>2 peminjaman melewati jatuh tempo</strong>
-            <span class="muted">PJ-005 · Alya Putri · Bumi Manusia — jatuh tempo 19 Oktober 2026, terlambat 3 hari.</span>
-            <p></p>
-            <span class="muted">PJ-006 · Bima Pratama · Dasar Pemrograman Python — jatuh tempo 21 Oktober 2026, terlambat 1 hari.</span>
-          </div>
-        </div>
-
-        <div class="kartu">
-          <div class="kartu-kepala">
-            <h3>Peminjaman aktif</h3>
-            <p class="muted">Pantau buku yang belum dikembalikan per 22 Oktober 2026.</p>
-          </div>
-          <table>
-            <thead>
-              <tr><th>Kode transaksi</th><th>Peminjam</th><th>Buku</th><th>Tgl pinjam</th><th>Jatuh tempo</th><th>Status</th><th>Aksi</th></tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td>PJ-008</td><td>Citra Nabila</td><td>Laskar Pelangi</td><td>21 Okt 2026</td><td>28 Okt 2026</td>
-                <td><span class="badge">Dipinjam</span></td>
-                <td><a href="pengembalian.php">Lihat detail</a></td>
-              </tr>
-              <tr>
-                <td>PJ-007</td><td>Dimas Saputra</td><td>Atomic Habits</td><td>20 Okt 2026</td><td>27 Okt 2026</td>
-                <td><span class="badge">Dipinjam</span></td>
-                <td><a href="pengembalian.php">Lihat detail</a></td>
-              </tr>
-              <tr>
-                <td>PJ-006</td><td>Bima Pratama</td><td>Dasar Pemrograman Python</td><td>15 Okt 2026</td><td>21 Okt 2026</td>
-                <td><span class="badge penting">Terlambat</span></td>
-                <td><a href="pengembalian.php">Lihat detail</a></td>
-              </tr>
-              <tr>
-                <td>PJ-005</td><td>Alya Putri</td><td>Bumi Manusia</td><td>12 Okt 2026</td><td>19 Okt 2026</td>
-                <td><span class="badge penting">Terlambat</span></td>
-                <td><a href="pengembalian.php">Lihat detail</a></td>
-              </tr>
-            </tbody>
-          </table>
-          <div class="kartu-kaki">
-            <span>Oktober 2026: 8 peminjaman · 4 pengembalian</span>
-            <a href="pengembalian.php" class="tombol">→ Lihat pengembalian</a>
-          </div>
-        </div>
-
-        <p class="muted" style="margin-top: 20px;">Data diperbarui setelah transaksi disimpan. Stok tersedia = jumlah stok koleksi dikurangi buku yang masih dipinjam.</p>
-
-      </main>
-
-    </div>
-  </div>
-
-</body>
-</html>
+<?php require 'rekap.php'; ?>
+</main></div></div></body></html>

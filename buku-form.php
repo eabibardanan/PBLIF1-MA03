@@ -1,5 +1,42 @@
+<?php
+require 'koleksi.php';
+$token = tokenBuku();
+$id = (int)($_GET['id'] ?? 0);
+$b = $id ? dataSQL("SELECT * FROM buku WHERE id=?", $id)->fetch_assoc() : ['stok'=>1];
+if (!$b) exit('Buku tidak ditemukan.');
+$error = '';
+$kolom = ['judul'=>150,'penulis'=>100,'kategori'=>50,'tahun'=>4,'stok'=>10];
+if ($_POST) {
+    foreach ($kolom as $nama=>$batas) {
+        $b[$nama] = trim($_POST[$nama] ?? '');
+        if ($b[$nama]==='' || preg_match_all('/./us',$b[$nama]) > $batas)
+            $error = 'Lengkapi semua kolom sesuai batas panjangnya.';
+    }
+    if (!preg_match('/^[1-9][0-9]{3}$/D',$b['tahun']) || !ctype_digit($b['stok']) || $b['stok']>2147483647)
+        $error = 'Masukkan tahun empat digit dan stok berupa bilangan bulat nonnegatif.';
+    if (!$error) {
+        $args = [$b['judul'],$b['penulis'],$b['kategori'],$b['tahun'],$b['stok']];
+        if ($id) {
+            $aktif = dataSQL("SELECT COUNT(*) FROM peminjaman WHERE buku_id=? AND status='Dipinjam'", $id)->fetch_row()[0];
+            if ($b['stok'] < $aktif) {
+                $error = "Stok minimal $aktif karena masih ada buku yang dipinjam.";
+            } else {
+                $args[] = $id;
+                dataSQL("UPDATE buku SET judul=?,penulis=?,kategori=?,tahun=?,stok=? WHERE id=?", ...$args);
+            }
+        } else {
+            dataSQL("INSERT INTO buku(judul,penulis,kategori,tahun,stok) VALUES(?,?,?,?,?)", ...$args);
+        }
+        if (!$error) {
+            $_SESSION['pesan_buku'] = 'Buku '.kode('BK',$id ?: $koneksi->insert_id).' berhasil disimpan.';
+            header('Location: buku.php');
+            exit;
+        }
+    }
+}
+?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -39,121 +76,24 @@
       <div class="topbar">
         <span class="muted">Ruang petugas / Buku</span>
         <div class="kanan">
-          <span class="muted">Kamis, 22 Oktober 2026</span>
+          <span class="muted"><?= tgl(date('Y-m-d')) ?></span>
           <span class="pengguna"><span class="avatar">RP</span> Rani · Petugas</span>
         </div>
       </div>
 
       <main class="konten">
-
-        <div class="judul-halaman">
-          <div>
-            <h1>Tambah / edit buku</h1>
-            <p class="muted">Buku / BK-001 / Edit informasi koleksi</p>
-          </div>
-          <a href="buku.php" class="tombol">← Kembali ke buku</a>
-        </div>
-
-        <div class="dua-kolom">
-          <div class="kartu">
-            <div class="kartu-kepala tab" style="margin: 0; padding: 14px 18px;">
-              <a href="buku-form.php">Tambah buku</a>
-              <a href="buku-form.php" class="aktif">Edit buku</a>
-            </div>
-
-            <form action="buku.php" method="get">
-              <div class="kartu-isi">
-                <h3 style="margin-bottom: 6px;">Edit buku · Laskar Pelangi</h3>
-                <p class="muted" style="margin-bottom: 22px;">Perbarui data di bawah. Tanda * menunjukkan isian wajib.</p>
-
-                <div class="baris-2 grup">
-                  <div>
-                    <label for="kode">Kode buku *</label>
-                    <input type="text" id="kode" value="BK-001" readonly>
-                    <p class="bantuan">Kode unik tidak dapat diubah.</p>
-                  </div>
-                  <div>
-                    <label for="kategori">Kategori *</label>
-                    <select id="kategori">
-                      <option selected>Fiksi</option><option>Pengembangan diri</option><option>Teknologi</option><option>Sejarah</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div class="grup">
-                  <label for="judul">Judul buku *</label>
-                  <input type="text" id="judul" value="Laskar Pelangi" required>
-                </div>
-
-                <div class="grup">
-                  <label for="penulis">Penulis *</label>
-                  <input type="text" id="penulis" value="Andrea Hirata" required>
-                </div>
-
-                <div class="baris-2 grup">
-                  <div>
-                    <label for="tahun">Tahun terbit *</label>
-                    <input type="text" id="tahun" value="2005" pattern="[0-9]{4}" required>
-                    <p class="bantuan">Gunakan format 4 digit.</p>
-                  </div>
-                  <div>
-                    <label for="stok">Jumlah stok *</label>
-                    <input type="number" id="stok" value="4" min="1" required>
-                    <p class="bantuan">Jumlah seluruh eksemplar, bukan sisa tersedia.</p>
-                  </div>
-                </div>
-
-                <div class="info">
-                  <span>ⓘ</span>
-                  <div>
-                    <strong>Validasi stok</strong>
-                    <span class="muted kecil">1 eksemplar masih dipinjam. Jumlah stok minimal 1 dan harus berupa bilangan bulat. Stok tersedia saat ini: 4 − 1 = 3.</span>
-                  </div>
-                </div>
-              </div>
-              <div class="kartu-kaki">
-                <span>Perubahan belum disimpan.</span>
-                <span class="baris-tombol">
-                  <a href="buku.php" class="tombol">Batal</a>
-                  <button type="submit" class="tombol tombol-gelap">Simpan perubahan</button>
-                </span>
-              </div>
-            </form>
-          </div>
-
-
-          <div class="tumpuk">
-            <div class="kartu">
-              <div class="kartu-kepala"><h3>Ringkasan buku</h3></div>
-              <div class="kartu-isi">
-                <p style="margin-bottom: 16px;"><span class="badge">Tersedia</span></p>
-                <div class="rincian"><span class="muted">Jumlah stok</span><b>4 eksemplar</b></div>
-                <div class="rincian"><span class="muted">Sedang dipinjam</span><b>1 eksemplar</b></div>
-                <div class="rincian"><span class="muted">Tersedia</span><b>3 eksemplar</b></div>
-              </div>
-            </div>
-            <div class="kartu">
-              <div class="kartu-kepala"><h3>Saat menambah buku</h3></div>
-              <div class="kartu-isi muted kecil">
-                <p style="margin-bottom: 12px; line-height: 1.5;">Pilih Tambah buku untuk membuka isian kosong. Kode berikutnya adalah BK-007 dan dibuat otomatis oleh sistem.</p>
-                <p style="line-height: 1.5;">Lengkapi judul, penulis, kategori, tahun terbit, dan jumlah stok. Tombol Simpan buku aktif setelah semua isian wajib valid.</p>
-              </div>
-            </div>
-            <div class="info">
-              <span>ⓘ</span>
-              <div>
-                <strong>Data tetap konsisten</strong>
-                <span class="muted kecil">Perubahan stok tidak menghapus riwayat transaksi. Buku dengan pinjaman aktif tidak dapat dihapus.</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </main>
-
-    </div>
-  </div>
-
-</body>
-</html>
+<div class="judul-halaman"><h1><?= $id?'Ubah buku '.kode('BK',$id):'Tambah buku' ?></h1>
+<a href="buku.php" class="tombol">Kembali ke buku</a></div>
+<form method="post" class="kartu" style="max-width:720px">
+<div class="kartu-isi">
+<input type="hidden" name="token" value="<?= $token ?>">
+<p class="muted"><?= $id?'Kode buku tetap sama setelah diedit.':'Kode buku dibuat otomatis saat disimpan.' ?> Stok mencakup eksemplar yang sedang dipinjam.</p>
+<?php if ($error): ?><p role="alert" class="info"><?= aman($error) ?></p><?php endif ?>
+<?php foreach ($kolom as $nama=>$batas): ?>
+<div style="margin-top:16px"><label for="<?= $nama ?>"><?= ucfirst($nama) ?></label>
+<input required name="<?= $nama ?>" id="<?= $nama ?>" value="<?= aman($b[$nama]??'') ?>"
+<?= $nama==='stok'?'type="number" min="0" max="2147483647"':($nama==='tahun'?'type="number" min="1000" max="9999"':'type="text" maxlength="'.$batas.'"') ?>></div>
+<?php endforeach ?>
+</div><div class="kartu-kaki"><a href="buku.php" class="tombol">Batal</a>
+<button class="tombol tombol-gelap">Simpan buku</button></div></form>
+</main></div></div></body></html>
